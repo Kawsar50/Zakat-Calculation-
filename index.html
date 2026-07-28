@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>জাকাত ক্যালকুলেটর | Zakat Calculator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Amiri:wght@400;700&display=swap');
+
+  :root{
+    --night:#0e2b26;
+    --emerald-700:#12463c;
+    --emerald-600:#1c5c4f;
+    --emerald-500:#2a7a68;
+    --gold-500:#c9973f;
+    --gold-400:#e0b566;
+    --cream:#faf6ee;
+    --paper:#ffffff;
+    --line:#e2d9c4;
+    --ink-soft:#5c6b64;
+    --danger:#a8442f;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0;}
+
+  body{
+    font-family:'Hind Siliguri', sans-serif;
+    background:var(--cream);
+    color:var(--night);
+    min-height:100vh;
+    padding:0 0 60px;
+  }
+
+  .top-band{
+    background:var(--night);
+    background-image:
+      radial-gradient(circle at 20% 50%, rgba(201,151,63,0.12) 0%, transparent 50%),
+      radial-gradient(circle at 80% 30%, rgba(201,151,63,0.08) 0%, transparent 50%);
+    padding:38px 16px 44px;
+    text-align:center;
+    position:relative;
+    border-bottom:3px solid var(--gold-500);
+  }
+
+  .top-band .arabic{
+    font-family:'Amiri', serif;
+    font-size:22px;
+    color:var(--gold-400);
+    margin-bottom:10px;
+    letter-spacing:0.02em;
+  }
+
+  .top-band h1{
+    font-size:28px;
+    font-weight:700;
+    color:#fff;
+    letter-spacing:-0.01em;
+  }
+
+  .top-band p{
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    color:var(--gold-400);
+    text-transform:uppercase;
+    letter-spacing:0.12em;
+    margin-top:8px;
+  }
+
+  .wrap{max-width:640px;margin:-20px auto 0;padding:0 16px;position:relative;}
+
+  .nisab-toggle{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:16px;
+    margin-bottom:16px;
+    box-shadow:0 4px 16px rgba(14,43,38,0.06);
+  }
+
+  .nisab-toggle .label{
+    font-size:13px;
+    font-weight:700;
+    color:var(--emerald-700);
+    margin-bottom:10px;
+  }
+
+  .toggle-row{
+    display:flex;
+    gap:8px;
+  }
+
+  .toggle-btn{
+    flex:1;
+    padding:10px;
+    text-align:center;
+    font-size:13px;
+    font-weight:600;
+    border:1.5px solid var(--line);
+    border-radius:9px;
+    background:var(--cream);
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+
+  .toggle-btn.active{
+    background:var(--emerald-600);
+    border-color:var(--emerald-600);
+    color:#fff;
+  }
+
+  .toggle-note{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-top:10px;
+    line-height:1.6;
+  }
+
+  .card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:20px;
+    margin-bottom:16px;
+    box-shadow:0 4px 16px rgba(14,43,38,0.04);
+  }
+
+  .card-title{
+    font-size:15px;
+    font-weight:700;
+    color:var(--emerald-700);
+    margin-bottom:4px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+
+  .card-sub{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-bottom:14px;
+  }
+
+  .field{margin-bottom:14px;}
+  .field:last-child{margin-bottom:0;}
+
+  label{
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    color:var(--night);
+    margin-bottom:6px;
+  }
+
+  .field-row{display:flex; gap:10px;}
+  .flex-1{flex:1;}
+
+  input[type=number]{
+    width:100%;
+    padding:11px 13px;
+    font-family:'Space Mono', monospace;
+    font-size:14px;
+    border:1.5px solid var(--line);
+    border-radius:9px;
+    background:#fff;
+    color:var(--night);
+    outline:none;
+  }
+
+  input[type=number]:focus{border-color:var(--emerald-500);}
+  input[type=number]::placeholder{color:#bdb59f;}
+
+  .hint{
+    font-size:11.5px;
+    color:var(--ink-soft);
+    margin-top:5px;
+    line-height:1.5;
+  }
+
+  .section-divider{
+    font-size:12px;
+    font-weight:700;
+    color:var(--gold-500);
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    margin:22px 0 12px;
+    padding-top:14px;
+    border-top:1px dashed var(--line);
+  }
+
+  .debt-card{
+    border-color:#e8c9bf;
+    background:#fdf7f4;
+  }
+  .debt-card .card-title{color:var(--danger);}
+
+  .result-box{
+    background:var(--night);
+    border-radius:16px;
+    padding:24px 22px;
+    color:#fff;
+    margin-top:20px;
+    position:relative;
+    overflow:hidden;
+  }
+
+  .result-box::before{
+    content:'';
+    position:absolute;
+    top:0; left:0; right:0;
+    height:3px;
+    background:linear-gradient(90deg, var(--gold-500), var(--gold-400), var(--gold-500));
+  }
+
+  .result-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    padding:8px 0;
+    font-size:13.5px;
+    color:#cfe0da;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+
+  .result-row .val{
+    font-family:'Space Mono', monospace;
+    font-weight:600;
+    color:#fff;
+  }
+
+  .final-verdict{
+    margin-top:16px;
+    padding-top:16px;
+    border-top:1px solid rgba(255,255,255,0.15);
+    text-align:center;
+  }
+
+  .verdict-label{
+    font-size:12px;
+    color:var(--gold-400);
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+    margin-bottom:8px;
+  }
+
+  .verdict-amount{
+    font-family:'Space Mono', monospace;
+    font-size:32px;
+    font-weight:700;
+    color:#fff;
+  }
+
+  .verdict-status{
+    font-size:13px;
+    margin-top:10px;
+    padding:8px 14px;
+    border-radius:8px;
+    display:inline-block;
+  }
+
+  .status-due{
+    background:rgba(201,151,63,0.2);
+    color:var(--gold-400);
+    border:1px solid rgba(201,151,63,0.4);
+  }
+
+  .status-not-due{
+    background:rgba(255,255,255,0.08);
+    color:#cfe0da;
+    border:1px solid rgba(255,255,255,0.15);
+  }
+
+  .disclaimer{
+    font-size:12px;
+    color:var(--ink-soft);
+    line-height:1.7;
+    margin-top:18px;
+    padding:14px 16px;
+    background:#faf6ec;
+    border-radius:10px;
+    border-left:3px solid var(--gold-500);
+  }
+
+  .disclaimer strong{color:var(--emerald-700);}
+</style>
+</head>
+<body>
+
+  <div class="top-band">
+    <div class="arabic">وَآتُوا الزَّكَاةَ</div>
+    <h1>জাকাত ক্যালকুলেটর</h1>
+    <p>Zakat Calculator — নেসাব ভিত্তিক হিসাব</p>
+  </div>
+
+  <div class="wrap">
+
+    <div class="nisab-toggle">
+      <div class="label">নেসাবের মানদণ্ড নির্বাচন করুন</div>
+      <div class="toggle-row">
+        <button class="toggle-btn active" data-nisab="silver">রুপার নেসাব (সুপারিশকৃত)</button>
+        <button class="toggle-btn" data-nisab="gold">স্বর্ণের নেসাব</button>
+      </div>
+      <div class="toggle-note" id="nisab-explain">
+        রুপার নেসাব: ৫২.৫ ভরি (৬১২.৩৬ গ্রাম) রুপার বাজারমূল্য। অধিকাংশ সমকালীন আলেম এটিকে অগ্রাধিকার দেন, কারণ এটি তুলনামূলক কম মূল্যের — ফলে বেশি মানুষ জাকাতের আওতায় আসে এবং গরিবের হক বেশি নিশ্চিত হয়।
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 আজকের বাজারদর</div>
+      <div class="card-sub">সঠিক হিসাবের জন্য আজকের প্রকৃত রেট বসান — এটি প্রতিদিন পরিবর্তিত হয়</div>
+      <div class="field-row">
+        <div class="field flex-1">
+          <label>স্বর্ণ (প্রতি গ্রাম, টাকা)</label>
+          <input type="number" id="gold-rate" placeholder="যেমন: ১৪৫০০" step="any">
+        </div>
+        <div class="field flex-1">
+          <label>রুপা (প্রতি গ্রাম, টাকা)</label>
+          <input type="number" id="silver-rate" placeholder="যেমন: ১৮৫" step="any">
+        </div>
+      </div>
+      <div class="hint">নেসাব: স্বর্ণ ৮৭.৪৮ গ্রাম (৭.৫ ভরি) / রুপা ৬১২.৩৬ গ্রাম (৫২.৫ ভরি)</div>
+    </div>
+
+    <div class="section-divider">জাকাতযোগ্য সম্পদ (Zakatable Assets)</div>
+
+    <div class="card">
+      <div class="card-title">💵 নগদ ও ব্যাংক জমা</div>
+      <div class="card-sub">হাতে থাকা টাকা, ব্যাংক অ্যাকাউন্ট, সঞ্চয়পত্র/এফডিআরের মূল অংক</div>
+      <div class="field">
+        <input type="number" id="cash" placeholder="০" step="any">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💍 স্বর্ণ ও রুপা (গহনাসহ)</div>
+      <div class="card-sub">গ্রাম এককে লিখুন। হানাফি মাযহাব অনুযায়ী ব্যক্তিগত ব্যবহারের গহনাতেও জাকাত ফরজ (নিচে নোট দেখুন)</div>
+      <div class="field-row">
+        <div class="field flex-1">
+          <label>স্বর্ণ (গ্রাম)</label>
+          <input type="number" id="gold-grams" placeholder="০" step="any">
+        </div>
+        <div class="field flex-1">
+          <label>রুপা (গ্রাম)</label>
+          <input type="number" id="silver-grams" placeholder="০" step="any">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🏪 ব্যবসায়িক পণ্য ও পাওনা</div>
+      <div class="card-sub">বিক্রয়যোগ্য মালামালের বর্তমান বাজারমূল্য এবং আদায়যোগ্য পাওনা টাকা</div>
+      <div class="field">
+        <label>ব্যবসায়িক পণ্য/স্টকের মূল্য</label>
+        <input type="number" id="business" placeholder="০" step="any">
+      </div>
+      <div class="field">
+        <label>আদায়যোগ্য পাওনা (অন্যের কাছে পাবেন)</label>
+        <input type="number" id="receivables" placeholder="০" step="any">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📈 শেয়ার / বিনিয়োগ / অন্যান্য</div>
+      <div class="card-sub">শেয়ারবাজার বিনিয়োগ, অন্যান্য জাকাতযোগ্য সম্পদ</div>
+      <div class="field">
+        <input type="number" id="investments" placeholder="০" step="any">
+      </div>
+    </div>
+
+    <div class="section-divider">দায় ও ঋণ (বাদ যাবে)</div>
+
+    <div class="card debt-card">
+      <div class="card-title">➖ পরিশোধযোগ্য ঋণ</div>
+      <div class="card-sub">যে ঋণ/দেনা শীঘ্রই পরিশোধ করতে হবে (ব্যক্তিগত বা ব্যবসায়িক)</div>
+      <div class="field">
+        <input type="number" id="debts" placeholder="০" step="any">
+      </div>
+    </div>
+
+    <div class="result-box" id="result-box">
+      <div class="result-row"><span>মোট জাকাতযোগ্য সম্পদ</span><span class="val" id="r-assets">৳ ০</span></div>
+      <div class="result-row"><span>বিয়োগ: ঋণ/দেনা</span><span class="val" id="r-debts">৳ ০</span></div>
+      <div class="result-row"><span>নিট জাকাতযোগ্য সম্পদ</span><span class="val" id="r-net">৳ ০</span></div>
+      <div class="result-row"><span>প্রযোজ্য নেসাব সীমা</span><span class="val" id="r-nisab">৳ ০</span></div>
+
+      <div class="final-verdict">
+        <div class="verdict-label">প্রদেয় জাকাত (২.৫%)</div>
+        <div class="verdict-amount" id="r-zakat">৳ ০</div>
+        <div class="verdict-status status-not-due" id="r-status">হিসাব করতে উপরের তথ্য পূরণ করুন</div>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      <strong>গুরুত্বপূর্ণ শর্ত ও নোট:</strong><br>
+      ১. জাকাত ফরজ হওয়ার শর্ত হলো — সম্পদ নেসাবের সমান বা তার বেশি থাকা এবং তার উপর পূর্ণ এক চান্দ্র বছর (হাউল) অতিবাহিত হওয়া।<br>
+      ২. ব্যক্তিগত ব্যবহারের গহনার জাকাত নিয়ে ফিকহবিদদের মাঝে মতভেদ আছে — হানাফি মাযহাব অনুযায়ী তাতেও জাকাত ফরজ (এখানে সেই মত অনুসরণ করা হয়েছে); অন্য মাযহাবে ভিন্ন মত রয়েছে।<br>
+      ৩. এই ক্যালকুলেটর একটি সাধারণ নির্দেশিকা মাত্র। আপনার ব্যক্তিগত/জটিল আর্থিক পরিস্থিতি থাকলে অবশ্যই একজন যোগ্য আলেমের সাথে পরামর্শ করে চূড়ান্ত সিদ্ধান্ত নিন।
+    </div>
+
+  </div>
+
+<script>
+const NISAB_GOLD_GRAMS = 87.48;
+const NISAB_SILVER_GRAMS = 612.36;
+const ZAKAT_RATE = 0.025;
+
+let nisabMode = 'silver';
+
+const NISAB_EXPLAIN = {
+  silver: 'রুপার নেসাব: ৫২.৫ ভরি (৬১২.৩৬ গ্রাম) রুপার বাজারমূল্য। অধিকাংশ সমকালীন আলেম এটিকে অগ্রাধিকার দেন, কারণ এটি তুলনামূলক কম মূল্যের — ফলে বেশি মানুষ জাকাতের আওতায় আসে এবং গরিবের হক বেশি নিশ্চিত হয়।',
+  gold: 'স্বর্ণের নেসাব: ৭.৫ ভরি (৮৭.৪৮ গ্রাম) স্বর্ণের বাজারমূল্য। এই মানদণ্ডে নেসাবের সীমা তুলনামূলক বেশি হওয়ায় কম মানুষ এর আওতায় আসে।'
+};
+
+function num(id){
+  return parseFloat(document.getElementById(id).value) || 0;
+}
+
+function fmt(n){
+  return '৳ ' + Math.round(n).toLocaleString('en-IN');
+}
+
+function calculate(){
+  const goldRate = num('gold-rate');
+  const silverRate = num('silver-rate');
+
+  const cash = num('cash');
+  const goldValue = num('gold-grams') * goldRate;
+  const silverValue = num('silver-grams') * silverRate;
+  const business = num('business');
+  const receivables = num('receivables');
+  const investments = num('investments');
+  const debts = num('debts');
+
+  const totalAssets = cash + goldValue + silverValue + business + receivables + investments;
+  const netAssets = Math.max(0, totalAssets - debts);
+
+  let nisabValue = 0;
+  if (nisabMode === 'silver') {
+    nisabValue = NISAB_SILVER_GRAMS * silverRate;
+  } else {
+    nisabValue = NISAB_GOLD_GRAMS * goldRate;
+  }
+
+  document.getElementById('r-assets').textContent = fmt(totalAssets);
+  document.getElementById('r-debts').textContent = '- ' + fmt(debts);
+  document.getElementById('r-net').textContent = fmt(netAssets);
+  document.getElementById('r-nisab').textContent = nisabValue > 0 ? fmt(nisabValue) : 'রেট বসান';
+
+  const statusEl = document.getElementById('r-status');
+  const zakatEl = document.getElementById('r-zakat');
+
+  if (nisabValue <= 0) {
+    zakatEl.textContent = '৳ ০';
+    statusEl.textContent = 'রেট বসান নেসাব হিসাবের জন্য';
+    statusEl.className = 'verdict-status status-not-due';
+    return;
+  }
+
+  if (netAssets >= nisabValue) {
+    const zakat = netAssets * ZAKAT_RATE;
+    zakatEl.textContent = fmt(zakat);
+    statusEl.textContent = '✓ জাকাত ফরজ (শর্তে হাউল পূর্ণ হলে)';
+    statusEl.className = 'verdict-status status-due';
+  } else {
+    zakatEl.textContent = '৳ ০';
+    statusEl.textContent = 'নেসাবের নিচে — জাকাত ফরজ নয়';
+    statusEl.className = 'verdict-status status-not-due';
+  }
+}
+
+document.querySelectorAll('.toggle-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    nisabMode = btn.dataset.nisab;
+    document.getElementById('nisab-explain').textContent = NISAB_EXPLAIN[nisabMode];
+    calculate();
+  });
+});
+
+document.querySelectorAll('input[type=number]').forEach(inp => {
+  inp.addEventListener('input', calculate);
+});
+
+calculate();
+</script>
+</body>
+</html>
